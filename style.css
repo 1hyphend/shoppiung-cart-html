@@ -112,6 +112,29 @@ body {
     cursor: not-allowed;
 }
 
+.filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 1.5rem auto;
+}
+
+.filter-button {
+    padding: 0.7rem 1.25rem;
+    border: 2px solid #e5caff;
+    border-radius: 2rem;
+    background: #3b0a73;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.filter-button[aria-pressed="true"] {
+    background: #e5caff;
+    color: #252b58;
+}
+
 .container .cards {
     display: flex;
     justify-content: center;

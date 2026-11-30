@@ -182,18 +182,29 @@ const universities = SuperDuperLuxuriousElonHuskyStore();
 
 const cart = [];
 
-function filterSchools(type) {
-    if (type === "All") {
-        return universities;
-    }
-    const filteredSchools = universities.filter(function(item) {
-        return item.type === type;
-    });
-    return filteredSchools;
-    }
+function filterByCat(category){
+  const selectedCategory = category.trim().toLowerCase();
 
-    console.log("Ivy League:")
-    console.log(filterSchools("Ivy"));
+  document.querySelectorAll(".container > .card").forEach((card) => {
+    const typeLink = Array.from(card.querySelectorAll("a")).find((link) =>
+      link.textContent.trim().toLowerCase().startsWith("type:")
+    );
+    const cardCategory = typeLink?.textContent.split(":").slice(1).join(":").trim().toLowerCase();
+
+    card.style.display =
+      selectedCategory === "all" || selectedCategory === cardCategory ? "" : "none";
+  });
+}
+const filterButtons = document.querySelectorAll(".filter-button");
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    filterByCat(button.dataset.filter);
+    filterButtons.forEach((filterButton) => {
+      filterButton.setAttribute("aria-pressed", String(filterButton === button));
+    });
+  });
+});
+filterByCat("ivy");
 
 
 function AddToCart(item) {

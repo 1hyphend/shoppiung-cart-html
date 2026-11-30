@@ -25,6 +25,27 @@
         </div>
         </div>
     </div>
+    <div class="filter-controls" role="group" aria-label="Filter schools by type">
+      <button class="filter-button" 
+      type="button" 
+      data-filter="all" 
+      aria-pressed="false">All</button>
+
+      <button class="filter-button" 
+      type="button" 
+      data-filter="ivy" 
+      aria-pressed="true">Ivy</button>
+
+      <button class="filter-button" 
+      type="button" data-filter="private"
+      aria-pressed="false">Private</button>
+
+      <button class="filter-button" 
+      type="button" 
+      data-filter="public" 
+      aria-pressed="false">Public</button>
+
+    </div>
     <div class="container">
       <div class="card">
         <h2 class="card-header"></h2>
@@ -465,5 +486,43 @@
       <p id="cart-items">Schools: None</p>
     </section>
     <script src="code.js"></script>
+  </body>
+</html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!--  <div class="card">
+        <h2 class="card-header"></h2>
+        <img src="" alt="" />
+        <p></p>
+      </div> -->
+      <div class="card" data-item="icecream" data-category="dairy">
+        <h2>TITLE</h2>
+        <img src="" alt="" />
+        <p>price</p>
+        <button>Add to Cart</button>
+      </div>
+      <div class="card" data-item="cheesecake" data-category="dairy">
+        <h2>TITLE</h2>
+        <img src="" alt="" />
+        <p>price</p>
+        <button>Add to Cart</button>
+      </div>
+      <div class="card">
+        <h2>TITLE</h2>
+        <img src="" alt="" />
+        <p>price</p>
+        <button>Add to Cart</button>
+      </div>
+    </div>
+    <div class="pop"><h2>Pop UP</h2></div>
+    <script src="app.js"></script>
   </body>
 </html>
