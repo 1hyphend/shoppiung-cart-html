@@ -262,15 +262,17 @@ document.querySelectorAll(".container > .card").forEach(card => {
 
     buyButton.addEventListener("click", () => {
         AddToCart({ name, tuition, stock });
+
         const cartItem = cart.find(item => item.name === name);
         if (cartItem && cartItem.qty >= stock) {
             buyButton.setAttribute("aria-disabled", "true");
             buyButton.textContent = "Stock limit reached";
         }
+
         totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
-        cartItemsDisplay.textContent = "Schools: " + cart
-            .map(item => `${item.name} x ${item.qty}`)
-            .join(", ");
+        cartItemsDisplay.textContent = cart.length
+            ? "Schools: " + cart.map(item => `${item.name} x ${item.qty}`).join(", ")
+            : "Schools: None";
     });
 });
 
