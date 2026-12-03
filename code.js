@@ -250,45 +250,9 @@ function removeFromCart(name) {
 
     return cart;
 }
+
 const totalDisplay = document.querySelector("#cart-total");
 const cartItemsDisplay = document.querySelector("#cart-items");
-const buyButtons = new Map();
-
-function renderCart() {
-    totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
-    cartItemsDisplay.replaceChildren(document.createTextNode("Schools: "));
-
-    if (cart.length === 0) {
-        cartItemsDisplay.append("None");
-        return;
-    }
-
-    cart.forEach((item, index) => {
-        if (index > 0) {
-            cartItemsDisplay.append(", ");
-        }
-
-        const itemLabel = document.createElement("span");
-        itemLabel.textContent = `${item.name} x ${item.qty} `;
-
-        const removeButton = document.createElement("button");
-        removeButton.type = "button";
-        removeButton.className = "remove-button";
-        removeButton.textContent = "Remove";
-        removeButton.setAttribute("aria-label", `Remove ${item.name} from cart`);
-        removeButton.addEventListener("click", () => {
-            removeFromCart(item.name);
-            const buyButton = buyButtons.get(item.name);
-            if (buyButton) {
-                buyButton.removeAttribute("aria-disabled");
-                buyButton.textContent = "buy this item";
-            }
-            renderCart();
-        });
-
-        cartItemsDisplay.append(itemLabel, removeButton);
-    });
-}
 
 document.querySelectorAll(".container > .card").forEach(card => {
     const links = card.querySelectorAll(":scope > a");
@@ -296,7 +260,6 @@ document.querySelectorAll(".container > .card").forEach(card => {
     const tuition = Number(links[5].textContent.replace(/\D/g, ""));
     const stock = Number(links[6].textContent.replace(/\D/g, ""));
     const buyButton = card.querySelector(".butn");
-    buyButtons.set(name, buyButton);
 
     buyButton.addEventListener("click", () => {
         AddToCart({ name, tuition, stock });
@@ -307,7 +270,10 @@ document.querySelectorAll(".container > .card").forEach(card => {
             buyButton.textContent = "Stock limit reached";
         }
 
-        renderCart();
+        totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
+        cartItemsDisplay.textContent = cart.length
+            ? "Schools: " + cart.map(item => `${item.name} x ${item.qty}`).join(", ")
+            : "Schools: None";
     });
 });
 
