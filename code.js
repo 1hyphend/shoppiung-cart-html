@@ -248,7 +248,6 @@ function removeFromCart(name) {
         cart.splice(index, 1);
     }
 }
-
 const totalDisplay = document.querySelector("#cart-total");
 const cartItemsDisplay = document.querySelector("#cart-items");
 const buyButtons = new Map();
