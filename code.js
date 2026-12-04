@@ -247,12 +247,53 @@ function removeFromCart(name) {
     if (index !== -1) {
         cart.splice(index, 1);
     }
-
-    return cart;
 }
 
 const totalDisplay = document.querySelector("#cart-total");
 const cartItemsDisplay = document.querySelector("#cart-items");
+const buyButtons = new Map();
+
+function updateCartDisplay() {
+    totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
+    cartItemsDisplay.textContent = "Schools: ";
+
+    if (cart.length === 0) {
+        cartItemsDisplay.append("None");
+    } else {
+        cart.forEach((item, index) => {
+            if (index > 0) {
+                cartItemsDisplay.append(", ");
+            }
+
+            const itemLabel = document.createElement("span");
+            itemLabel.textContent = `${item.name} x ${item.qty} `;
+            cartItemsDisplay.append(itemLabel);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.setAttribute("aria-label", `Remove ${item.name} from cart`);
+            removeButton.addEventListener("click", () => {
+                removeFromCart(item.name);
+                updateCartDisplay();
+            });
+            cartItemsDisplay.append(removeButton);
+        });
+    }
+
+    buyButtons.forEach(({ button, stock }, name) => {
+        const cartItem = cart.find(item => item.name === name);
+        const limitReached = cartItem && cartItem.qty >= stock;
+
+        if (limitReached) {
+            button.setAttribute("aria-disabled", "true");
+            button.textContent = "Stock limit reached";
+        } else {
+            button.removeAttribute("aria-disabled");
+            button.textContent = "buy this item";
+        }
+    });
+}
 
 document.querySelectorAll(".container > .card").forEach(card => {
     const links = card.querySelectorAll(":scope > a");
@@ -260,23 +301,15 @@ document.querySelectorAll(".container > .card").forEach(card => {
     const tuition = Number(links[5].textContent.replace(/\D/g, ""));
     const stock = Number(links[6].textContent.replace(/\D/g, ""));
     const buyButton = card.querySelector(".butn");
+    buyButtons.set(name, { button: buyButton, stock });
 
     buyButton.addEventListener("click", () => {
         AddToCart({ name, tuition, stock });
-
-        const cartItem = cart.find(item => item.name === name);
-        if (cartItem && cartItem.qty >= stock) {
-            buyButton.setAttribute("aria-disabled", "true");
-            buyButton.textContent = "Stock limit reached";
-        }
-
-        totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
-        cartItemsDisplay.textContent = cart.length
-            ? "Schools: " + cart.map(item => `${item.name} x ${item.qty}`).join(", ")
-            : "Schools: None";
+        updateCartDisplay();
     });
 });
 
+updateCartDisplay();
 
 //fix remove
 
