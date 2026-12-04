@@ -250,7 +250,6 @@ function removeFromCart(name) {
 
     return cart;
 }
-
 const totalDisplay = document.querySelector("#cart-total");
 const cartItemsDisplay = document.querySelector("#cart-items");
 
