@@ -474,15 +474,37 @@
   <h2>Your Shopping Cart
     ______________________
   </h2>
+   <div class="filter-controls" role="group" aria-label="Filter schools by type">
+     <button class="filter-button"
+     type="button"
+     data-filter="all"
+     aria-pressed="false">All</button>
+</body>
+</html>
 
-  <div id="cart-items">
-    <p>Your cart is currently empty.</p>
-  </div>
 
-  <div class="cart-total-section">
-    <h2>Total:</h2>
-    <p id="cart-total">$0</p>
-  </div>
+     <button class="filter-button"
+     type="button"
+     data-filter="ivy"
+     aria-pressed="true">Ivy</button>
+
+
+     <button class="filter-button"
+     type="button" data-filter="private"
+     aria-pressed="false">Private</button>
+
+
+     <button class="filter-button"
+     type="button"
+     data-filter="public"
+     aria-pressed="false">Public</button>
+     
+   <section class="cart-total-section" aria-label="Cart total">
+     <h2>Your Total</h2>
+     <p id="cart-total">$0</p>
+     <p id="cart-items">Schools: None</p>
+   </section>
+
 </section>
     <script src="code.js"></script>
   </body>
