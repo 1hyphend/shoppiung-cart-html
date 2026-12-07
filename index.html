@@ -1,9 +1,9 @@
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scholarly schooltastic shop</title>
-    <link rel="stylesheet" href="style.css"
-     />
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
@@ -24,20 +24,24 @@
         </div>
         </div>
     </div>
-</body>
-</html>
-
-
-
-
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
+    <div class="filter-controls" role="group" aria-label="Filter schools by type">
+      <button class="filter-button"
+      type="button"
+      data-filter="all"
+      aria-pressed="true">All</button>
+      <button class="filter-button"
+      type="button"
+      data-filter="ivy"
+      aria-pressed="false">Ivy</button>
+      <button class="filter-button"
+      type="button"
+      data-filter="public"
+      aria-pressed="false">Public</button>
+      <button class="filter-button"
+      type="button"
+      data-filter="private"
+      aria-pressed="false">Private</button>
+    </div>
     <div class="container">
       <div class="card">
         <h2 class="card-header"></h2>
@@ -471,38 +475,14 @@
         </div>
       </div>
 <section class="shopping-cart card">
-  <h2>Your Shopping Cart
-    ______________________
-  </h2>
-   <div class="filter-controls" role="group" aria-label="Filter schools by type">
-     <button class="filter-button"
-     type="button"
-     data-filter="all"
-     aria-pressed="false">All</button>
-</body>
-</html>
-
-
-     <button class="filter-button"
-     type="button"
-     data-filter="ivy"
-     aria-pressed="true">Ivy</button>
-
-
-     <button class="filter-button"
-     type="button" data-filter="private"
-     aria-pressed="false">Private</button>
-
-
-     <button class="filter-button"
-     type="button"
-     data-filter="public"
-     aria-pressed="false">Public</button>
-     
+  <h2>Your Shopping Cart</h2>
    <section class="cart-total-section" aria-label="Cart total">
      <h2>Your Total</h2>
      <p id="cart-total">$0</p>
-     <p id="cart-items">Schools: None</p>
+     <p>Schools in your cart:</p>
+     <ul id="cart-items" aria-live="polite">
+       <li class="empty-cart">No schools added yet.</li>
+     </ul>
    </section>
 
 </section>
