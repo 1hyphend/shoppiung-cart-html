@@ -182,114 +182,150 @@ const universities = SuperDuperLuxuriousElonHuskyStore();
 
 const cart = [];
 
-function filterByCat(category){
-  const selectedCategory = category.trim().toLowerCase();
-
-  document.querySelectorAll(".container > .card").forEach((card) => {
-    const typeLink = Array.from(card.querySelectorAll("a")).find((link) =>
-      link.textContent.trim().toLowerCase().startsWith("type:")
+function getCardValue(card, label) {
+    const field = Array.from(card.querySelectorAll(":scope > a")).find((link) =>
+        link.textContent.trim().toLowerCase().startsWith(`${label.toLowerCase()}:`)
     );
-    const cardCategory = typeLink?.textContent.split(":").slice(1).join(":").trim().toLowerCase();
-
-    card.style.display =
-      selectedCategory === "all" || selectedCategory === cardCategory ? "" : "none";
-  });
+    return field?.textContent.split(":").slice(1).join(":").trim() ?? "";
 }
+
+function filterByCat(category) {
+    const selectedCategory = category.trim().toLowerCase();
+
+    document.querySelectorAll(".container > .card").forEach((card) => {
+        const cardCategory = getCardValue(card, "Type").toLowerCase();
+        card.style.display =
+            selectedCategory === "all" || selectedCategory === cardCategory ? "" : "none";
+    });
+}
+
 const filterButtons = document.querySelectorAll(".filter-button");
 filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    filterByCat(button.dataset.filter);
-    filterButtons.forEach((filterButton) => {
-      filterButton.setAttribute("aria-pressed", String(filterButton === button));
+    button.addEventListener("click", () => {
+        filterByCat(button.dataset.filter);
+        filterButtons.forEach((filterButton) => {
+            filterButton.setAttribute("aria-pressed", String(filterButton === button));
+        });
     });
-  });
 });
-filterByCat("ivy");
+filterByCat("all");
 
 
 function AddToCart(item) {
+    const currentItem = cart.find((cartItem) => cartItem.name === item.name);
 
-const CurrentItems = cart.find(function(CartItems) {
-    return CartItems.name === item.name;
-});
+    if (currentItem) {
+        if (currentItem.qty >= item.stock) {
+            return false;
+        }
+        currentItem.qty++;
+    } else {
+        if (item.stock <= 0) {
+            return false;
+        }
+        cart.push({
+            name: item.name,
+            price: item.tuition,
+            qty: 1,
+            stock: item.stock
+        });
+    }
 
-if (CurrentItems) {
-    if (CurrentItems.qty >= item.stock) {
-        return false;
-    }
-    CurrentItems.qty++;
-}
-else {
-    if (item.stock <= 0) {
-        return false;
-    }
-    cart.push({
-        name: item.name,    
-        price: item.tuition,    
-        qty: 1,
-        stock: item.stock
-    });
-}
-    console.log(item.name);
     return true;
 }
 
 function calculateTotal() {
-    return cart.reduce(function (sum, item) {
-        return sum + item.price * item.qty;
-    }, 0);
+    return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 }
+
 function removeFromCart(name) {
-    const index = cart.findIndex(function(item) {
-        return item.name === name;
-    });
-
-    if (index !== -1) {
-        cart.splice(index, 1);
+    const item = cart.find((cartItem) => cartItem.name === name);
+    if (item) {
+        item.qty--;
+        if (item.qty === 0) {
+            cart.splice(cart.indexOf(item), 1);
+        }
     }
-
-    return cart;
 }
 
 const totalDisplay = document.querySelector("#cart-total");
 const cartItemsDisplay = document.querySelector("#cart-items");
+const formatCurrency = (amount) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+
+function renderCart() {
+    totalDisplay.textContent = formatCurrency(calculateTotal());
+    cartItemsDisplay.replaceChildren();
+
+    if (cart.length === 0) {
+        const emptyMessage = document.createElement("li");
+        emptyMessage.className = "empty-cart";
+        emptyMessage.textContent = "No schools added yet.";
+        cartItemsDisplay.append(emptyMessage);
+        return;
+    }
+
+    cart.forEach((item) => {
+        const row = document.createElement("li");
+        row.append(`${item.name} x ${item.qty} — ${formatCurrency(item.price * item.qty)}`);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-button";
+        removeButton.textContent = "Remove one";
+        removeButton.addEventListener("click", () => {
+            removeFromCart(item.name);
+            renderCart();
+            updateBuyButtons();
+        });
+
+        row.append(removeButton);
+        cartItemsDisplay.append(row);
+    });
+}
+
+const buyButtons = [];
+
+function BuyButton() {
+    buyButtons.forEach(({ button, name, stock }) => {
+        const cartItem = cart.find((item) => item.name === name);
+        const soldOut = cartItem?.qty >= stock;
+        button.textContent = soldOut ? "Stock limit reached" : "Buy this school";
+        if (soldOut) {
+            button.setAttribute("aria-disabled", "true");
+        } else {
+            button.setAttribute("aria-disabled", "false");
+        }
+    });
+}
+
 document.querySelectorAll(".container > .card").forEach(card => {
-    const links = card.querySelectorAll(":scope > a");
-    const name = links[1].textContent.replace("Name:", "").trim();
-    const tuition = Number(links[5].textContent.replace(/\D/g, ""));
-    const stock = Number(links[6].textContent.replace(/\D/g, ""));
+    const name = getCardValue(card, "Name");
+    const tuition = Number(getCardValue(card, "Price").replace("$", "").replace(",", ""));
+    const stock = Number(getCardValue(card, "Stock"));
     const buyButton = card.querySelector(".butn");
 
-    buyButton.addEventListener("click", () => {
-        AddToCart({ name, tuition, stock });
+    if (!buyButton) {
+        return;
+    }
 
-        const cartItem = cart.find(item => item.name === name);
-        if (cartItem && cartItem.qty >= stock) {
-            buyButton.setAttribute("aria-disabled", "true");
-            buyButton.textContent = "Stock limit reached";
+    buyButton.textContent = "Buy this school";
+    buyButton.setAttribute("aria-disabled", "false");
+    const addSchool = () => {
+        if (AddToCart({ name, tuition, stock })) {
+            renderCart();
+            updateBuyButtons();
         }
+    };
 
-        totalDisplay.textContent = "$" + calculateTotal().toLocaleString();
-        cartItemsDisplay.textContent = cart.length
-            ? "Schools: " + cart.map(item => `${item.name} x ${item.qty}`).join(", ")
-            : "Schools: None";
+    buyButton.addEventListener("click", () => {
+        addSchool();
     });
+    buyButtons.push({ button: buyButton, name, stock });
 });
 
-
-//fix remove
-
-//ok today we needs to make la button for filtering, then we need to make a total function.
-//lets goooooooooo        
-//add a button for purchasing 
-//letsa gooooooooo
-
-
-
-
-
-
-
+renderCart();
+updateBuyButtons();
 
 /* const box = document.querySelector(".box");
 box.style.backgroundColor = "red";
