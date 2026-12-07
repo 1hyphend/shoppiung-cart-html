@@ -267,41 +267,42 @@ function renderCart() {
 
     cart.forEach((item) => {
         const row = document.createElement("li");
-        const details = document.createElement("span");
-        details.textContent =
-            `${item.name} x ${item.qty} — ${formatCurrency(item.price * item.qty)}`;
+        row.append(`${item.name} x ${item.qty} — ${formatCurrency(item.price * item.qty)}`);
 
         const removeButton = document.createElement("button");
         removeButton.type = "button";
         removeButton.className = "remove-button";
         removeButton.textContent = "Remove one";
-        removeButton.setAttribute("aria-label", `Remove one ${item.name} from cart`);
         removeButton.addEventListener("click", () => {
             removeFromCart(item.name);
             renderCart();
             updateBuyButtons();
         });
 
-        row.append(details, removeButton);
+        row.append(removeButton);
         cartItemsDisplay.append(row);
     });
 }
 
 const buyButtons = [];
 
-function updateBuyButtons() {
+function BuyButton() {
     buyButtons.forEach(({ button, name, stock }) => {
         const cartItem = cart.find((item) => item.name === name);
         const soldOut = cartItem?.qty >= stock;
         button.textContent = soldOut ? "Stock limit reached" : "Buy this school";
-        button.setAttribute("aria-disabled", String(Boolean(soldOut)));
+        if (soldOut) {
+            button.setAttribute("aria-disabled", "true");
+        } else {
+            button.setAttribute("aria-disabled", "false");
+        }
     });
 }
 
 document.querySelectorAll(".container > .card").forEach(card => {
     const name = getCardValue(card, "Name");
-    const tuition = Number(getCardValue(card, "Price").replace(/[^\d]/g, ""));
-    const stock = Number(getCardValue(card, "Stock").replace(/[^\d]/g, ""));
+    const tuition = Number(getCardValue(card, "Price").replace("$", "").replace(",", ""));
+    const stock = Number(getCardValue(card, "Stock"));
     const buyButton = card.querySelector(".butn");
 
     if (!buyButton) {
@@ -309,8 +310,6 @@ document.querySelectorAll(".container > .card").forEach(card => {
     }
 
     buyButton.textContent = "Buy this school";
-    buyButton.setAttribute("role", "button");
-    buyButton.setAttribute("tabindex", "0");
     buyButton.setAttribute("aria-disabled", "false");
     const addSchool = () => {
         if (AddToCart({ name, tuition, stock })) {
@@ -319,15 +318,8 @@ document.querySelectorAll(".container > .card").forEach(card => {
         }
     };
 
-    buyButton.addEventListener("click", (event) => {
-        event.preventDefault();
+    buyButton.addEventListener("click", () => {
         addSchool();
-    });
-    buyButton.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            addSchool();
-        }
     });
     buyButtons.push({ button: buyButton, name, stock });
 });
